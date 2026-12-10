@@ -1,0 +1,15 @@
+# 日本産コケシノブ科の系統的多様性
+
+GBIF の標本データ（1980年以降）と FTOL を使って、
+種数と系統的多様性（PD）の分布を調べた。
+
+## 再現方法
+1. `analysis.R` を上から実行する
+2. `results/` に図ができる
+# fern-analysis
+
+<!-- badges: start -->
+<!-- badges: end -->
+
+The goal of fern-analysis is to ...
+

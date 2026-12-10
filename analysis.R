@@ -76,3 +76,27 @@ pivot_wider(
   values_from = present,
   values_fill = 0
 )
+
+richness <- ferns_grid |>
+  count(lat_cell, long_cell, name = "richness")
+
+richness |>
+  arrange(desc(richness))
+
+
+
+library(sf)
+japan <- rnaturalearth::ne_countries(
+  country = "Japan", scale = "medium", returnclass = "sf"
+)
+
+richness_map <- ggplot() +
+  geom_sf(data = japan, fill = "grey90", color = "grey60") +
+  geom_tile(
+    data = richness,
+    aes(x = long_cell, y = lat_cell, fill = richness)
+  ) +
+  scale_fill_viridis_c() +
+  labs(x = NULL, y = NULL, fill = "Richness") +
+  theme_bw()
+ggsave("results/richness_map.png", richness_map, width = 6, height = 6)

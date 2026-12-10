@@ -35,3 +35,44 @@ ferns_raw <- ferns_raw |>
   )
 
 write_csv(ferns_raw, "data_raw/hymenophyllaceae_gbif.csv")
+
+library(tidyverse)
+library(rgbif)
+
+ferns_raw <- read_csv("data_raw/hymenophyllaceae_gbif.csv")
+ferns_raw
+ferns_raw |>
+  select(species, lat = decimalLatitude, long = decimalLongitude)
+ferns_raw |>
+  filter(year >= 2020)
+ferns_raw |>
+  filter(!is.na(coordinateUncertaintyInMeters)) |>
+  mutate(uncertainty_km = coordinateUncertaintyInMeters / 1000) |>
+  select(coordinateUncertaintyInMeters, uncertainty_km)
+ferns_raw |>
+  count(taxonRank)
+ferns <- ferns_raw |>
+  filter(!is.na(species)) |>                          # 種名がある
+  mutate(coordinateUncertaintyInMeters =
+           replace_na(coordinateUncertaintyInMeters, 0)) |> # 誤差 NA → 0
+  filter(coordinateUncertaintyInMeters <= 10000) |>    # 座標の誤差 10km 以下
+  select(species, lat = decimalLatitude, long = decimalLongitude) |>
+  distinct()                                           # 重複を除く
+
+ferns
+
+grid_size <- 0.2
+
+ferns_grid <- ferns |>
+  mutate(
+    lat_cell  = floor(lat / grid_size) * grid_size + grid_size / 2,
+    long_cell = floor(long / grid_size) * grid_size + grid_size / 2
+  ) |>
+  distinct(species, lat_cell, long_cell) |>
+  mutate(present = 1)  
+ferns_grid
+pivot_wider(
+  names_from  = species,
+  values_from = present,
+  values_fill = 0
+)

@@ -170,3 +170,6 @@ pd_by_cell
 ggplot(pd_by_cell, aes(x = richness, y = pd)) +
   geom_point() +
   labs(x = "種数（richness）", y = "系統多様性（PD）")
+usethis::use_readme_md()
+
+usethis::use_github()

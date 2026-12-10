@@ -38,6 +38,8 @@ write_csv(ferns_raw, "data_raw/hymenophyllaceae_gbif.csv")
 
 library(tidyverse)
 library(rgbif)
+library(ape)
+library(ftolr)
 
 ferns_raw <- read_csv("data_raw/hymenophyllaceae_gbif.csv")
 ferns_raw
@@ -122,3 +124,24 @@ top_species |>
   ggplot(aes(x = records, y = reorder(species, records))) +
   geom_col() +
   labs(x = "記録数", y = NULL)
+fern_tree <- ft_tree(drop_og = TRUE)
+fern_tree
+ferns_grid <- ferns_grid |>
+  mutate(species_tree = str_replace(species, " ", "_"))
+
+species_list <- ferns_grid |>
+  distinct(species_tree) |>
+  mutate(in_tree = species_tree %in% fern_tree$tip.label)
+
+species_list |>
+  count(in_tree)
+species_list |>
+  filter(!in_tree)
+
+hymeno_tree <- keep.tip(
+  fern_tree,
+  species_list |>
+    filter(in_tree) |>
+    pull(species_tree)
+)
+plot(hymeno_tree, cex = 0.8)
